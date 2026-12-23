@@ -1,0 +1,20 @@
+# Compiled bytecode
+out/
+bin/
+*.class
+
+# Logs and temporary files
+*.log
+hs_err_pid*
+
+# IDE / Editor metadata
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# OS artifacts
+.DS_Store
+Thumbs.db
