@@ -36,6 +36,20 @@ Each printed ISBN represents one copy. A borrower may reserve a copy on loan to 
 - All three returns are five days late. The standard student fine is LKR 250. A three-day grace period on the second loan reduces its fine to LKR 100. The faculty fine is LKR 100.
 - The December report shows four issues, two returns and LKR 350 in fines. The January report shows one return and LKR 100 in fines. *Amba Yaluwo* remains on loan.
 
+## After SOLID
+
+Run the same scenario from the repository root with JDK 17.
+
+```sh
+cd after-solid
+javac model/*.java interfaces/*.java items/*.java strategy/*.java repo/*.java service/*.java Main.java
+java Main
+```
+
+The [SRP diagram](diagrams/02-step1-srp.mmd) shows how the work of `LibraryManager` is divided.
+`BookService` manages catalogue entries, `MemberService` manages registration and `ReportService` prints the catalogue and reports.
+`Loan` tracks dates and returns. `FinePolicies` selects a calculator for each loan.
+
 ### Group allocation
 
 | Member | Name | Student ID | Section | Design problem |

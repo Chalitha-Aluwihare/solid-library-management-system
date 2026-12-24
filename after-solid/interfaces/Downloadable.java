@@ -1,10 +1,6 @@
 package interfaces;
 
-/**
- * ISP — Item capability interface for digital items that can be downloaded.
- *
- * <p>Only {@code EBook} implements this interface; {@code PrintedBook} does not.
- */
+/** Supplies the label shown in a download preview. */
 public interface Downloadable {
     String getDownloadLabel();
 }

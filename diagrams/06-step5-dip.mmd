@@ -1,0 +1,72 @@
+classDiagram
+    direction TB
+    %% Focused view: LoanService and the storage and delivery details both depend on interfaces.
+    class LendingOperations {
+        <<interface>>
+        +borrowItem(memberId, isbn, date, gracePeriod) String
+        +returnItem(memberId, loanId, date) long
+        +getLoanHistory(memberId) List~Loan~
+        +activeCount(memberId) int
+    }
+    class LoanService {
+        -LoanRepository loans
+        -MemberOperations members
+        -CatalogueOperations catalogue
+        -FinePolicies fines
+        -NotificationService notifier
+        +LoanService(loans, members, catalogue, fines, notifier)
+    }
+    class LoanRepository {
+        <<interface>>
+        +nextId() String
+        +save(Loan loan) void
+        +findById(String loanId) Loan
+        +findActiveByIsbn(String isbn) Loan
+        +findByMember(String memberId) List~Loan~
+    }
+    class NotificationService {
+        <<interface>>
+        +send(Member member, String message) void
+    }
+    class MemberOperations {
+        <<interface>>
+    }
+    class CatalogueOperations {
+        <<interface>>
+    }
+    class FinePolicies {
+        +forLoan(Loan loan) FineCalculator
+    }
+    class InMemoryLoanRepository {
+        -LibraryDatabase db
+    }
+    class NotificationDispatcher {
+        -LibraryDatabase db
+        -Map channels
+        +register(String channel, NotificationService service) void
+    }
+    class EmailNotificationService
+    class SMSNotificationService
+    class PushNotificationService
+    class LibraryDatabase
+    class Main {
+        +main(String[] args) void
+    }
+
+    LendingOperations <|.. LoanService
+    LoanService --> LoanRepository : stores loans
+    LoanService --> NotificationService : sends messages
+    LoanService --> MemberOperations : finds members
+    LoanService --> CatalogueOperations : finds items
+    LoanService --> FinePolicies : requests a rate
+    LoanRepository <|.. InMemoryLoanRepository
+    NotificationService <|.. NotificationDispatcher
+    NotificationService <|.. EmailNotificationService
+    NotificationService <|.. SMSNotificationService
+    NotificationService <|.. PushNotificationService
+    NotificationDispatcher o-- "0..*" NotificationService : channels
+    InMemoryLoanRepository --> LibraryDatabase
+    NotificationDispatcher --> LibraryDatabase : logs messages
+    Main ..> LoanService : injects dependencies
+    Main ..> InMemoryLoanRepository : creates
+    Main ..> NotificationDispatcher : creates

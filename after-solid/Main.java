@@ -1,7 +1,7 @@
 import interfaces.CatalogueOperations;
 import interfaces.DownloadOperations;
-import interfaces.FineCalculator;
 import interfaces.LendingOperations;
+import interfaces.LoanRepository;
 import interfaces.MemberOperations;
 import interfaces.NotificationSender;
 import interfaces.ReadingOperations;
@@ -14,38 +14,60 @@ import model.GuestMember;
 import model.Loan;
 import model.Member;
 import model.StudentMember;
+import notification.EmailNotificationService;
+import notification.NotificationDispatcher;
+import notification.PushNotificationService;
+import notification.SMSNotificationService;
 import repo.LibraryDatabase;
-import service.CatalogueService;
+import repository.InMemoryLoanRepository;
+import service.BookService;
 import service.DownloadService;
-import service.LendingService;
+import service.FinePolicies;
+import service.LoanService;
 import service.MemberService;
 import service.ReadingRoomService;
 import service.ReportService;
 import service.ReservationService;
-import strategy.ConsoleNotificationSender;
-import strategy.DefaultFineCalculator;
+import strategy.FacultyFineStrategy;
+import strategy.GracePeriodFineStrategy;
+import strategy.StudentFineStrategy;
+
 import java.time.LocalDate;
 import java.time.YearMonth;
 
+/** Demonstrates library registration, checkout, returns and reporting. */
 public class Main {
     public static void main(String[] args) {
         LibraryDatabase db = new LibraryDatabase();
 
-        CatalogueOperations catalogue = new CatalogueService(db);
+        CatalogueOperations catalogue = new BookService(db);
         MemberOperations members = new MemberService(db);
-        FineCalculator fineCalculator = new DefaultFineCalculator();
-        NotificationSender notifier = new ConsoleNotificationSender(db);
+
+        FinePolicies fines = new FinePolicies();
+        fines.register("STUDENT", new StudentFineStrategy());
+        fines.register("FACULTY", new FacultyFineStrategy());
+        fines.registerGracePeriod("STUDENT", new GracePeriodFineStrategy(3, 50));
+
+        // Storage and delivery are chosen here; LoanService sees only the interfaces.
+        LoanRepository loans = new InMemoryLoanRepository(db);
+        NotificationDispatcher dispatcher = new NotificationDispatcher(db);
+        dispatcher.register("EMAIL", new EmailNotificationService());
+        dispatcher.register("SMS", new SMSNotificationService());
+        dispatcher.register("PUSH", new PushNotificationService());
+        // Reservations and the welcome message use the NotificationSender interface.
+        NotificationSender notifier = dispatcher::send;
+
         ReadingOperations readingRoom = new ReadingRoomService(db, members, catalogue);
         ReservationOperations reservations = new ReservationService(db, members, catalogue, notifier);
         DownloadOperations downloads = new DownloadService(members, catalogue);
-        LendingOperations lending = new LendingService(db, members, catalogue, fineCalculator, notifier);
+        LendingOperations lending = new LoanService(loans, members, catalogue, fines, dispatcher);
         ReportGenerator reports = new ReportService(db);
 
         seedCatalogue(catalogue);
         GuestMember guest = seedMembers(members);
 
         System.out.println("Library catalogue");
-        catalogue.printCatalogue();
+        reports.printCatalogue();
         sendWelcome(notifier, guest, "Reading-room pass " + guest.getPassId() + " is ready.");
         readingRoom.readItem("G001", "ISBN-105");
         downloads.downloadItem("S001", "ISBN-106");
@@ -77,12 +99,10 @@ public class Main {
         return guest;
     }
 
-    // Depends only on NotificationSender.
     private static void sendWelcome(NotificationSender notifier, Member member, String message) {
         notifier.sendNotification(member, message);
     }
 
-    // Depends only on LendingOperations and ReservationOperations.
     private static void runLendingAndReservations(
             LendingOperations lending,
             ReservationOperations reservations) {
@@ -118,7 +138,6 @@ public class Main {
         }
     }
 
-    // Depends only on ReportGenerator.
     private static void runReports(ReportGenerator reports) {
         reports.generateMonthlyReport(YearMonth.of(2026, 12));
         reports.generateMonthlyReport(YearMonth.of(2027, 1));

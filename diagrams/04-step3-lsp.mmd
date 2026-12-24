@@ -19,7 +19,7 @@ classDiagram
     class Loan {
         +getMember() BorrowingMember
     }
-    class LendingService {
+    class LoanService {
         +borrowItem(memberId, isbn, date, gracePeriod) String
     }
     Member <|-- BorrowingMember
@@ -27,5 +27,5 @@ classDiagram
     BorrowingMember <|-- StudentMember
     BorrowingMember <|-- FacultyMember
     Loan "0..*" --> "1" BorrowingMember : borrower
-    LendingService ..> BorrowingMember : lends to
+    LoanService ..> BorrowingMember : lends to
     note for GuestMember "No borrowing operation to break"

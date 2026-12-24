@@ -1,37 +1,38 @@
 package service;
+
 import interfaces.Borrowable;
 import interfaces.CatalogueOperations;
-import interfaces.FineCalculator;
 import interfaces.LendingOperations;
+import interfaces.LoanRepository;
 import interfaces.MemberOperations;
-import interfaces.NotificationSender;
+import interfaces.NotificationService;
+import interfaces.Reservable;
 import items.LibraryItem;
-import items.PrintedBook;
 import model.BorrowingMember;
 import model.Loan;
 import model.Member;
-import repo.LibraryDatabase;
+
 import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 
-public class LendingService implements LendingOperations {
-    private final LibraryDatabase db;
+/** Coordinates checkout, returns and loan history through injected abstractions. */
+public class LoanService implements LendingOperations {
+    private final LoanRepository loans;
     private final MemberOperations members;
     private final CatalogueOperations catalogue;
-    private final FineCalculator fineCalculator;
-    private final NotificationSender notifier;
-    public LendingService(
-            LibraryDatabase db,
+    private final FinePolicies fines;
+    private final NotificationService notifier;
+
+    public LoanService(
+            LoanRepository loans,
             MemberOperations members,
             CatalogueOperations catalogue,
-            FineCalculator fineCalculator,
-            NotificationSender notifier) {
-        this.db = db;
+            FinePolicies fines,
+            NotificationService notifier) {
+        this.loans = loans;
         this.members = members;
         this.catalogue = catalogue;
-        this.fineCalculator = fineCalculator;
+        this.fines = fines;
         this.notifier = notifier;
     }
 
@@ -42,11 +43,12 @@ public class LendingService implements LendingOperations {
         if (date == null || !(item instanceof Borrowable)) {
             throw new IllegalArgumentException("Checkout requires a date and a printed book.");
         }
-        if (db.findActiveLoan(item) != null) {
+        if (loans.findActiveByIsbn(isbn) != null) {
             throw new IllegalStateException("Book already on loan.");
         }
-        PrintedBook book = (PrintedBook) item;
-        if (book.isReserved() && !book.getReservedBy().equals(memberId)) {
+        Borrowable book = (Borrowable) item;
+        Reservable hold = item instanceof Reservable ? (Reservable) item : null;
+        if (hold != null && hold.isReserved() && !hold.getReservedBy().equals(memberId)) {
             throw new IllegalStateException("Reserved for another member.");
         }
         if (!(member instanceof BorrowingMember)) {
@@ -59,37 +61,38 @@ public class LendingService implements LendingOperations {
             throw new IllegalStateException("Borrowing limit reached (" + limit + ").");
         }
 
-        System.out.println(member.getName() + " borrowed " + book.getTitle() + ".");
-        String id = String.format("LN-%03d", db.getLoans().size() + 1);
+        String id = loans.nextId();
         Loan loan = new Loan(id, borrower, book, date, gracePeriod);
-        db.getLoans().put(id, loan);
-        book.setReservedBy(null);
-        notifier.sendNotification(member, id + " | " + book.getTitle() + " due on " + loan.getDueDate());
+        loans.save(loan);
+        if (hold != null) {
+            hold.setReservedBy(null);
+        }
+        System.out.println(member.getName() + " borrowed " + book.getTitle() + ".");
+        notifier.send(member, id + " | " + book.getTitle() + " due on " + loan.getDueDate());
         return id;
     }
 
     @Override
     public long returnItem(String memberId, String loanId, LocalDate date) {
-        Loan loan = db.getLoans().get(loanId);
+        Loan loan = loans.findById(loanId);
         if (loan == null || !loan.getMember().getId().equals(memberId)) {
             throw new IllegalArgumentException("No matching loan.");
         }
         if (loan.isReturned()) {
             throw new IllegalStateException("Loan already returned.");
         }
-        if (date == null || date.isBefore(loan.getBorrowedOn())) {
-            throw new IllegalArgumentException("Invalid return date.");
-        }
-
-        long late = Math.max(0, ChronoUnit.DAYS.between(loan.getDueDate(), date));
-        long fine = fineCalculator.calculateFine(loan.getMember().getType(), late, loan.hasGracePeriod());
+        long late = loan.daysLateOn(date);
+        long fine = fines.forLoan(loan).calculate(late);
         loan.markReturned(date, fine);
-        notifier.sendNotification(loan.getMember(), loan.getId() + " | " + loan.getBook().getTitle()
+        loans.save(loan);
+        notifier.send(loan.getMember(), loan.getId() + " | " + loan.getBook().getTitle()
                 + " returned, " + late + " days late. Fine: LKR " + fine);
-        if (loan.getBook().isReserved()) {
-            notifier.sendNotification(
-                    members.findMember(loan.getBook().getReservedBy()),
-                    loan.getBook().getTitle() + " is ready for collection.");
+        if (loan.getBook() instanceof Reservable) {
+            Reservable hold = (Reservable) loan.getBook();
+            if (hold.isReserved()) {
+                notifier.send(members.findMember(hold.getReservedBy()),
+                        loan.getBook().getTitle() + " is ready for collection.");
+            }
         }
         return fine;
     }
@@ -97,13 +100,7 @@ public class LendingService implements LendingOperations {
     @Override
     public List<Loan> getLoanHistory(String memberId) {
         Member member = members.findMember(memberId);
-        List<Loan> history = new ArrayList<>();
-        for (Loan loan : db.getLoans().values()) {
-            if (loan.getMember() == member) {
-                history.add(loan);
-            }
-        }
-        return history;
+        return loans.findByMember(member.getId());
     }
 
     @Override
