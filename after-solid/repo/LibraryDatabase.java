@@ -10,9 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Simulated in-memory database backing the segregated services in this ISP step.
- */
+/** Keeps catalogue entries, members, loans and messages in memory for one run. */
 public class LibraryDatabase {
     private final Map<String, LibraryItem> items = new LinkedHashMap<>();
     private final Map<String, Member> members = new LinkedHashMap<>();

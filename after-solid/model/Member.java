@@ -1,8 +1,6 @@
 package model;
 
-/**
- * Library member model retaining the baseline fields from {@code before-solid/LibraryManager.java}.
- */
+/** Stores a registered reader ID and notification preferences. */
 public class Member {
     private final String id;
     private final String name;

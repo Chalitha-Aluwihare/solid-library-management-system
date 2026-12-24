@@ -15,12 +15,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ISP — Implements {@link LendingOperations} only.
- *
- * <p>Collaborates through segregated interfaces ({@link MemberOperations}, {@link CatalogueOperations},
- * {@link NotificationSender}) and delegates fine selection to {@link FinePolicies}.
- */
+/** Coordinates checkout, returns and loan history. */
 public class LendingService implements LendingOperations {
     private final LibraryDatabase db;
     private final MemberOperations members;

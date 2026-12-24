@@ -2,8 +2,7 @@ package strategy;
 
 import interfaces.FineStrategy;
 
-//Overdue fine strategy that deducts a grace period before charging daily fines.
-
+/** Charges only for days beyond the configured grace period. */
 public class GracePeriodFineStrategy implements FineStrategy {
     private final long graceDays;
     private final long ratePerDay;

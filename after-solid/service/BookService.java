@@ -5,7 +5,7 @@ import interfaces.Reservable;
 import items.LibraryItem;
 import repo.LibraryDatabase;
 
-/** Member 1 (SRP) - Manages the catalogue and protects copies on loan or on hold. */
+/** Manages catalogue entries and prevents removal of borrowed or reserved copies. */
 public class BookService implements CatalogueOperations {
     private final LibraryDatabase db;
 

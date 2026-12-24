@@ -1,6 +1,6 @@
 package model;
 
-/** Member 1 (SRP) - Stores the identifying details of a book in either format. */
+/** Stores the ISBN, title and author shared by printed and digital editions. */
 public final class Book {
     private final String isbn;
     private final String title;

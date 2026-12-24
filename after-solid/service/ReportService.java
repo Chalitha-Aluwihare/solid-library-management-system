@@ -9,7 +9,7 @@ import repo.LibraryDatabase;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/** Member 1 (SRP) - Produces read-only catalogue, monthly and current status reports. */
+/** Summarizes catalogue entries, monthly activity and current loans. */
 public class ReportService implements ReportGenerator {
     private final LibraryDatabase db;
 

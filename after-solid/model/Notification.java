@@ -1,8 +1,6 @@
 package model;
 
-/**
- * Notification log entry recording a message sent to a {@link Member}.
- */
+/** Records a message and its recipient. */
 public class Notification {
     private final Member recipient;
     private final String message;

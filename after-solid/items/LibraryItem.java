@@ -2,7 +2,7 @@ package items;
 
 import model.Book;
 
-/** Member 4 (ISP) - Shares book details while each format defines its own capabilities. */
+/** Shares book details across catalogue formats. */
 public abstract class LibraryItem {
     private final Book book;
 

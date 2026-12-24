@@ -5,9 +5,7 @@ import model.Member;
 import model.Notification;
 import repo.LibraryDatabase;
 
-/**
- * Console-based notification sender implementing the segregated {@link NotificationSender} interface.
- */
+/** Logs each notification and prints a preview for the selected channel. */
 public class ConsoleNotificationSender implements NotificationSender {
     private final LibraryDatabase db;
 

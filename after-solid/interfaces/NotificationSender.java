@@ -2,9 +2,7 @@ package interfaces;
 
 import model.Member;
 
-/**
- * ISP — Segregated messaging contract extracted from {@code LibraryOperations}.
- */
+/** Delivers a library message to a member. */
 public interface NotificationSender {
     void sendNotification(Member member, String message);
 }

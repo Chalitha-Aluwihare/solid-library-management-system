@@ -2,11 +2,7 @@ package interfaces;
 
 import java.time.YearMonth;
 
-/**
- * ISP — Segregated reporting contract extracted from {@code LibraryOperations}.
- *
- * <p>Admin/reporting clients only depend on report generation without touching checkout or messaging.
- */
+/** Produces catalogue, monthly and current status reports. */
 public interface ReportGenerator {
     void printCatalogue();
 

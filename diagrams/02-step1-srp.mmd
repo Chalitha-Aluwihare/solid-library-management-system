@@ -1,8 +1,6 @@
 classDiagram
     direction TB
-    %% Step 1 - Single Responsibility Principle, K.A.A. Lakmal (Member 1)
     %% Focused view of the responsibilities extracted from LibraryManager.
-    %% Fine strategies and the full item and member hierarchies belong to later steps.
     class BookService {
         +addItem(LibraryItem item) void
         +findItem(String isbn) LibraryItem

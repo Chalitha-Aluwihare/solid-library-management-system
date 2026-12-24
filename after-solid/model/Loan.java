@@ -5,7 +5,7 @@ import interfaces.Borrowable;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/** Member 1 (SRP) - Tracks the dates, return status and assessed fine of one loan. */
+/** Tracks checkout, due and return dates and the assessed fine. */
 public class Loan {
     private final String id;
     private final Member member;

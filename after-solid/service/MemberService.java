@@ -5,7 +5,7 @@ import model.GuestMember;
 import model.Member;
 import repo.LibraryDatabase;
 
-/** Member 1 (SRP) - Registers members and looks them up by ID. */
+/** Validates registrations and looks up members by ID. */
 public class MemberService implements MemberOperations {
     private final LibraryDatabase db;
 

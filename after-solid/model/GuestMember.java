@@ -1,8 +1,6 @@
 package model;
 
-/**
- * Guest member with reading-room access only.
- */
+/** A visitor with reading-room access only. */
 public class GuestMember extends Member {
     private final String passId;
 

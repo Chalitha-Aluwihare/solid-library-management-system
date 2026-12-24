@@ -6,7 +6,7 @@ import model.Loan;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Member 1 (SRP) - Selects the calculator for a loan using Member 2's OCP strategies. */
+/** Selects a calculator using the borrower category and the grace period on the loan. */
 public class FinePolicies {
     private final Map<String, FineCalculator> standard = new HashMap<>();
     private final Map<String, FineCalculator> grace = new HashMap<>();
@@ -22,7 +22,7 @@ public class FinePolicies {
     public FineCalculator forLoan(Loan loan) {
         String type = loan.getMember().getType();
         FineCalculator calculator = standard.get(type);
-        // A grace flag only changes the rate for a category with a grace policy.
+        // Keep the standard rate if this category has no grace policy.
         if (loan.hasGracePeriod()) {
             calculator = grace.getOrDefault(type, calculator);
         }
