@@ -1,7 +1,7 @@
 # Library Management System
 
 ICT 431-2 · Object Oriented Design Patterns and Principles
-Uva Wellassa University · [Group Name]
+Uva Wellassa University · Group 16
 
 ## Before SOLID
 
