@@ -1,13 +1,10 @@
 package model;
 
-/**
- * Guest member with reading-room access only.
- */
 public class GuestMember extends Member {
     private final String passId;
 
     public GuestMember(String id, String name, String email, String phone, String passId) {
-        super(id, name, "GUEST", email, phone, "EMAIL");
+        super(id, name, email, phone, "EMAIL");
         this.passId = requireText(passId, "Pass ID");
     }
 
@@ -16,7 +13,7 @@ public class GuestMember extends Member {
     }
 
     @Override
-    public boolean canBorrow() {
-        return false;
+    public String getType() {
+        return "GUEST";
     }
 }
