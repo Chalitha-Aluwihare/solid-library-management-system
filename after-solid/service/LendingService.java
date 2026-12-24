@@ -1,5 +1,4 @@
 package service;
-
 import interfaces.Borrowable;
 import interfaces.CatalogueOperations;
 import interfaces.FineCalculator;
@@ -8,28 +7,21 @@ import interfaces.MemberOperations;
 import interfaces.NotificationSender;
 import items.LibraryItem;
 import items.PrintedBook;
+import model.BorrowingMember;
 import model.Loan;
 import model.Member;
 import repo.LibraryDatabase;
-
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ISP — Implements {@link LendingOperations} only.
- *
- * <p>Collaborates through segregated interfaces ({@link MemberOperations}, {@link CatalogueOperations},
- * {@link FineCalculator}, {@link NotificationSender}) rather than a single monolithic contract.
- */
 public class LendingService implements LendingOperations {
     private final LibraryDatabase db;
     private final MemberOperations members;
     private final CatalogueOperations catalogue;
     private final FineCalculator fineCalculator;
     private final NotificationSender notifier;
-
     public LendingService(
             LibraryDatabase db,
             MemberOperations members,
@@ -57,18 +49,19 @@ public class LendingService implements LendingOperations {
         if (book.isReserved() && !book.getReservedBy().equals(memberId)) {
             throw new IllegalStateException("Reserved for another member.");
         }
-        if (!member.canBorrow()) {
-            throw new UnsupportedOperationException("Guests have reading-room access only.");
+        if (!(member instanceof BorrowingMember)) {
+            throw new IllegalStateException("Guests have reading-room access only.");
         }
+        BorrowingMember borrower = (BorrowingMember) member;
 
-        int limit = member.getType().equals("FACULTY") ? 10 : 3;
+        int limit = borrower.getBorrowLimit();
         if (activeCount(memberId) >= limit) {
             throw new IllegalStateException("Borrowing limit reached (" + limit + ").");
         }
 
         System.out.println(member.getName() + " borrowed " + book.getTitle() + ".");
         String id = String.format("LN-%03d", db.getLoans().size() + 1);
-        Loan loan = new Loan(id, member, book, date, gracePeriod);
+        Loan loan = new Loan(id, borrower, book, date, gracePeriod);
         db.getLoans().put(id, loan);
         book.setReservedBy(null);
         notifier.sendNotification(member, id + " | " + book.getTitle() + " due on " + loan.getDueDate());
