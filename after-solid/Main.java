@@ -1,6 +1,7 @@
 import interfaces.CatalogueOperations;
 import interfaces.DownloadOperations;
 import interfaces.LendingOperations;
+import interfaces.LoanRepository;
 import interfaces.MemberOperations;
 import interfaces.NotificationSender;
 import interfaces.ReadingOperations;
@@ -11,16 +12,20 @@ import items.PrintedBook;
 import model.GuestMember;
 import model.Loan;
 import model.Member;
+import notification.EmailNotificationService;
+import notification.NotificationDispatcher;
+import notification.PushNotificationService;
+import notification.SMSNotificationService;
 import repo.LibraryDatabase;
+import repository.InMemoryLoanRepository;
 import service.BookService;
 import service.DownloadService;
 import service.FinePolicies;
-import service.LendingService;
+import service.LoanService;
 import service.MemberService;
 import service.ReadingRoomService;
 import service.ReportService;
 import service.ReservationService;
-import strategy.ConsoleNotificationSender;
 import strategy.FacultyFineStrategy;
 import strategy.GracePeriodFineStrategy;
 import strategy.StudentFineStrategy;
@@ -41,11 +46,19 @@ public class Main {
         fines.register("FACULTY", new FacultyFineStrategy());
         fines.registerGracePeriod("STUDENT", new GracePeriodFineStrategy(3, 50));
 
-        NotificationSender notifier = new ConsoleNotificationSender(db);
+        // Storage and delivery are chosen here; LoanService sees only the interfaces.
+        LoanRepository loans = new InMemoryLoanRepository(db);
+        NotificationDispatcher dispatcher = new NotificationDispatcher(db);
+        dispatcher.register("EMAIL", new EmailNotificationService());
+        dispatcher.register("SMS", new SMSNotificationService());
+        dispatcher.register("PUSH", new PushNotificationService());
+        // Reservations and the welcome message use the NotificationSender interface.
+        NotificationSender notifier = dispatcher::send;
+
         ReadingOperations readingRoom = new ReadingRoomService(db, members, catalogue);
         ReservationOperations reservations = new ReservationService(db, members, catalogue, notifier);
         DownloadOperations downloads = new DownloadService(members, catalogue);
-        LendingOperations lending = new LendingService(db, members, catalogue, fines, notifier);
+        LendingOperations lending = new LoanService(loans, members, catalogue, fines, dispatcher);
         ReportGenerator reports = new ReportService(db);
 
         seedCatalogue(catalogue);
