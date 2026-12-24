@@ -6,6 +6,7 @@ import interfaces.NotificationSender;
 import interfaces.Reservable;
 import interfaces.ReservationOperations;
 import items.LibraryItem;
+import model.BorrowingMember;
 import model.Loan;
 import model.Member;
 import repo.LibraryDatabase;
@@ -32,7 +33,7 @@ public class ReservationService implements ReservationOperations {
     public void reserveItem(String memberId, String isbn) {
         Member member = members.findMember(memberId);
         LibraryItem item = catalogue.findItem(isbn);
-        if (!member.canBorrow() || !(item instanceof Reservable)) {
+        if (!(member instanceof BorrowingMember) || !(item instanceof Reservable)) {
             throw new IllegalStateException("Only a borrowing member can reserve a printed copy.");
         }
         Loan current = db.findActiveLoan(item);

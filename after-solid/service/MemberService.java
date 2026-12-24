@@ -1,7 +1,6 @@
 package service;
 
 import interfaces.MemberOperations;
-import model.GuestMember;
 import model.Member;
 import repo.LibraryDatabase;
 
@@ -25,10 +24,6 @@ public class MemberService implements MemberOperations {
     }
 
     private void validateRegistration(Member member) {
-        if (!member.getType().equals("STUDENT") && !member.getType().equals("FACULTY")
-                && !(member instanceof GuestMember)) {
-            throw new IllegalArgumentException("Unknown member type: " + member.getType());
-        }
         if (!member.getChannel().equals("EMAIL") && !member.getChannel().equals("SMS")
                 && !member.getChannel().equals("PUSH")) {
             throw new IllegalArgumentException("Unknown notification channel: " + member.getChannel());

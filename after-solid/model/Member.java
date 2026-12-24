@@ -1,18 +1,16 @@
 package model;
 
 /** Stores a registered reader ID and notification preferences. */
-public class Member {
+public abstract class Member {
     private final String id;
     private final String name;
-    private final String type;
     private final String email;
     private final String phone;
     private final String channel;
 
-    public Member(String id, String name, String type, String email, String phone, String channel) {
+    protected Member(String id, String name, String email, String phone, String channel) {
         this.id = requireText(id, "Member ID");
         this.name = requireText(name, "Name");
-        this.type = requireText(type, "Member type");
         this.email = requireText(email, "Email");
         this.phone = requireText(phone, "Phone");
         this.channel = requireText(channel, "Notification channel");
@@ -26,9 +24,7 @@ public class Member {
         return name;
     }
 
-    public String getType() {
-        return type;
-    }
+    public abstract String getType();
 
     public String getEmail() {
         return email;
@@ -40,10 +36,6 @@ public class Member {
 
     public String getChannel() {
         return channel;
-    }
-
-    public boolean canBorrow() {
-        return !type.equals("GUEST");
     }
 
     protected static String requireText(String value, String fieldName) {

@@ -8,7 +8,7 @@ import java.time.temporal.ChronoUnit;
 /** Tracks checkout, due and return dates and the assessed fine. */
 public class Loan {
     private final String id;
-    private final Member member;
+    private final BorrowingMember member;
     private final Borrowable book;
     private final LocalDate borrowedOn;
     private final LocalDate dueDate;
@@ -16,16 +16,20 @@ public class Loan {
     private LocalDate returnedOn;
     private long fine;
 
-    public Loan(String id, Member member, Borrowable book, LocalDate borrowedOn,
-                LocalDate dueDate, boolean gracePeriod) {
-        if (borrowedOn == null || dueDate == null || dueDate.isBefore(borrowedOn)) {
-            throw new IllegalArgumentException("Invalid loan dates.");
+    public Loan(String id, BorrowingMember member, Borrowable book,
+                LocalDate borrowedOn, boolean gracePeriod) {
+        if (member == null || book == null || borrowedOn == null) {
+            throw new IllegalArgumentException("A borrower, book and checkout date are required.");
+        }
+        int periodDays = member.getLoanPeriodDays();
+        if (periodDays <= 0) {
+            throw new IllegalArgumentException("The loan period must be positive.");
         }
         this.id = id;
         this.member = member;
         this.book = book;
         this.borrowedOn = borrowedOn;
-        this.dueDate = dueDate;
+        this.dueDate = borrowedOn.plusDays(periodDays);
         this.gracePeriod = gracePeriod;
     }
 
@@ -33,7 +37,7 @@ public class Loan {
         return id;
     }
 
-    public Member getMember() {
+    public BorrowingMember getMember() {
         return member;
     }
 

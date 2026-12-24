@@ -9,9 +9,11 @@ import interfaces.ReportGenerator;
 import interfaces.ReservationOperations;
 import items.EBook;
 import items.PrintedBook;
+import model.FacultyMember;
 import model.GuestMember;
 import model.Loan;
 import model.Member;
+import model.StudentMember;
 import notification.EmailNotificationService;
 import notification.NotificationDispatcher;
 import notification.PushNotificationService;
@@ -87,10 +89,10 @@ public class Main {
     }
 
     private static GuestMember seedMembers(MemberOperations members) {
-        members.registerMember(new Member(
-                "S001", "Amaya Perera", "STUDENT", "amaya@example.com", "077-0000001", "SMS"));
-        members.registerMember(new Member(
-                "F001", "Dr. Kasun Silva", "FACULTY", "kasun@example.com", "077-0000002", "PUSH"));
+        members.registerMember(new StudentMember(
+                "S001", "Amaya Perera", "amaya@example.com", "077-0000001", "SMS"));
+        members.registerMember(new FacultyMember(
+                "F001", "Dr. Kasun Silva", "kasun@example.com", "077-0000002", "PUSH"));
         GuestMember guest = new GuestMember(
                 "G001", "Nimal Fernando", "nimal@example.com", "077-0000003", "PASS-09");
         members.registerMember(guest);
@@ -119,8 +121,8 @@ public class Main {
         reservations.reserveItem("F001", "ISBN-101");
         try {
             lending.borrowItem("G001", "ISBN-105", start, false);
-        } catch (UnsupportedOperationException e) {
-            System.out.println("Guest checkout failed: " + e.getMessage());
+        } catch (IllegalStateException e) {
+            System.out.println("Guest checkout declined: " + e.getMessage());
         }
 
         System.out.println("\nReturns");

@@ -8,6 +8,7 @@ import interfaces.MemberOperations;
 import interfaces.NotificationService;
 import interfaces.Reservable;
 import items.LibraryItem;
+import model.BorrowingMember;
 import model.Loan;
 import model.Member;
 
@@ -50,19 +51,18 @@ public class LoanService implements LendingOperations {
         if (hold != null && hold.isReserved() && !hold.getReservedBy().equals(memberId)) {
             throw new IllegalStateException("Reserved for another member.");
         }
-        if (!member.canBorrow()) {
-            throw new UnsupportedOperationException("Guests have reading-room access only.");
+        if (!(member instanceof BorrowingMember)) {
+            throw new IllegalStateException("Guests have reading-room access only.");
         }
+        BorrowingMember borrower = (BorrowingMember) member;
 
-        boolean faculty = member.getType().equals("FACULTY");
-        int limit = faculty ? 10 : 3;
+        int limit = borrower.getBorrowLimit();
         if (activeCount(memberId) >= limit) {
             throw new IllegalStateException("Borrowing limit reached (" + limit + ").");
         }
 
         String id = loans.nextId();
-        LocalDate dueDate = date.plusDays(faculty ? 30 : 14);
-        Loan loan = new Loan(id, member, book, date, dueDate, gracePeriod);
+        Loan loan = new Loan(id, borrower, book, date, gracePeriod);
         loans.save(loan);
         if (hold != null) {
             hold.setReservedBy(null);
