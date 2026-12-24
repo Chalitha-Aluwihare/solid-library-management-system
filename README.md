@@ -49,6 +49,7 @@ java Main
 `BookService` manages catalogue entries, `MemberService` manages registration and `ReportService` prints the catalogue and reports.
 `Loan` tracks dates and returns. `FinePolicies` selects a calculator for each loan.
 Only a `BorrowingMember` can take out a loan.
+`PrintedBook` implements `Borrowable` and `Reservable`. `EBook` implements `Downloadable`.
 `LoanService` receives a `LoanRepository` and a `NotificationService` through its constructor.
 
 ## Group allocation
