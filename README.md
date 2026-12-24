@@ -5,7 +5,7 @@ Uva Wellassa University · Group 16
 
 ## Before SOLID
 
-[Main.java](before-solid/Main.java) runs the library scenario. [LibraryManager.java](before-solid/LibraryManager.java) contains the original design and marks each SOLID violation. The [initial class diagram](diagrams/01-initial-before-solid.mmd) shows the nested classes separately.
+[Main.java](before-solid/Main.java) runs the library scenario. [LibraryManager.java](before-solid/LibraryManager.java) contains the original design and marks each SOLID violation.
 
 ### Run
 
@@ -42,15 +42,16 @@ Run the same scenario from the repository root with JDK 17.
 
 ```sh
 cd after-solid
-javac model/*.java interfaces/*.java items/*.java strategy/*.java repo/*.java service/*.java Main.java
+javac model/*.java interfaces/*.java items/*.java strategy/*.java repo/*.java repository/*.java notification/*.java service/*.java Main.java
 java Main
 ```
 
-The [SRP diagram](diagrams/02-step1-srp.mmd) shows how the work of `LibraryManager` is divided.
 `BookService` manages catalogue entries, `MemberService` manages registration and `ReportService` prints the catalogue and reports.
 `Loan` tracks dates and returns. `FinePolicies` selects a calculator for each loan.
+Only a `BorrowingMember` can take out a loan.
+`LoanService` receives a `LoanRepository` and a `NotificationService` through its constructor.
 
-### Group allocation
+## Group allocation
 
 | Member | Name | Student ID | Section | Design problem |
 |---|---|---|---|---|

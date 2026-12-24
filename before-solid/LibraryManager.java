@@ -9,19 +9,30 @@ import java.util.Map;
 // ISP: A catalogue client also has to depend on loan, messaging and reporting methods.
 interface LibraryOperations {
     void addBook(LibraryManager.Book book);
+
     void removeBook(String isbn);
+
     void registerMember(LibraryManager.Member member);
+
     void readBook(String memberId, String isbn);
+
     void reserveBook(String memberId, String isbn);
+
     void downloadBook(String memberId, String isbn);
+
     String borrowBook(String memberId, String isbn, LocalDate date, boolean gracePeriod);
+
     long returnBook(String memberId, String loanId, LocalDate date);
+
     long calculateFine(String type, long daysLate, boolean gracePeriod);
+
     void sendNotification(LibraryManager.Member member, String message);
+
     void generateMonthlyReport(YearMonth month);
 }
 
-// SRP: Catalogue, membership, lending, fines, notifications and reports all live here.
+// SRP: Catalogue, membership, lending, fines, notifications and reports all
+// live here.
 public class LibraryManager implements LibraryOperations {
     static class Book {
         final String isbn;
@@ -113,7 +124,8 @@ public class LibraryManager implements LibraryOperations {
         final List<Notification> notifications = new ArrayList<>();
     }
 
-    // DIP: The manager chooses a specific database and writes to its tables directly.
+    // DIP: The manager chooses a specific database and writes to its tables
+    // directly.
     private final MySQLDatabase db = new MySQLDatabase();
 
     private static String required(String value) {
