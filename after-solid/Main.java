@@ -9,9 +9,11 @@ import interfaces.ReportGenerator;
 import interfaces.ReservationOperations;
 import items.EBook;
 import items.PrintedBook;
+import model.FacultyMember;
 import model.GuestMember;
 import model.Loan;
 import model.Member;
+import model.StudentMember;
 import repo.LibraryDatabase;
 import service.CatalogueService;
 import service.DownloadService;
@@ -22,22 +24,13 @@ import service.ReportService;
 import service.ReservationService;
 import strategy.ConsoleNotificationSender;
 import strategy.DefaultFineCalculator;
-
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/**
- * ISP demo runner matching {@code before-solid/Main.java}.
- *
- * <p>Each helper method depends strictly on the single segregated interface required for its role,
- * proving no client is forced to depend on unused methods from the old {@code LibraryOperations}
- * god interface.
- */
 public class Main {
     public static void main(String[] args) {
         LibraryDatabase db = new LibraryDatabase();
 
-        // Each service implements only its own small role-specific interface.
         CatalogueOperations catalogue = new CatalogueService(db);
         MemberOperations members = new MemberService(db);
         FineCalculator fineCalculator = new DefaultFineCalculator();
@@ -64,7 +57,6 @@ public class Main {
         runReports(reports);
     }
 
-    // Depends only on CatalogueOperations (no lending, downloads, messaging, or reports).
     private static void seedCatalogue(CatalogueOperations catalogue) {
         catalogue.addItem(new PrintedBook("ISBN-101", "Madol Doova", "Martin Wickramasinghe"));
         catalogue.addItem(new PrintedBook("ISBN-102", "Gamperaliya", "Martin Wickramasinghe"));
@@ -74,12 +66,11 @@ public class Main {
         catalogue.addItem(new EBook("ISBN-106", "Library Guide", "Library Staff"));
     }
 
-    // Depends only on MemberOperations.
     private static GuestMember seedMembers(MemberOperations members) {
-        members.registerMember(new Member(
-                "S001", "Amaya Perera", "STUDENT", "amaya@example.com", "077-0000001", "SMS"));
-        members.registerMember(new Member(
-                "F001", "Dr. Kasun Silva", "FACULTY", "kasun@example.com", "077-0000002", "PUSH"));
+        members.registerMember(new StudentMember(
+                "S001", "Amaya Perera", "amaya@example.com", "077-0000001", "SMS"));
+        members.registerMember(new FacultyMember(
+                "F001", "Dr. Kasun Silva", "kasun@example.com", "077-0000002", "PUSH"));
         GuestMember guest = new GuestMember(
                 "G001", "Nimal Fernando", "nimal@example.com", "077-0000003", "PASS-09");
         members.registerMember(guest);
@@ -110,8 +101,8 @@ public class Main {
         reservations.reserveItem("F001", "ISBN-101");
         try {
             lending.borrowItem("G001", "ISBN-105", start, false);
-        } catch (UnsupportedOperationException e) {
-            System.out.println("Guest checkout failed: " + e.getMessage());
+        } catch (IllegalStateException e) {
+            System.out.println("Guest checkout declined: " + e.getMessage());
         }
 
         System.out.println("\nReturns");
