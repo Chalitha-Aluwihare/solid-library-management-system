@@ -1,0 +1,31 @@
+classDiagram
+    direction TB
+    class Member {
+        <<abstract>>
+        +getId() String
+        +getName() String
+        +getType() String
+    }
+    class BorrowingMember {
+        <<abstract>>
+        +getBorrowLimit() int
+        +getLoanPeriodDays() int
+    }
+    class StudentMember
+    class FacultyMember
+    class GuestMember {
+        +getPassId() String
+    }
+    class Loan {
+        +getMember() BorrowingMember
+    }
+    class LendingService {
+        +borrowItem(memberId, isbn, date, gracePeriod) String
+    }
+    Member <|-- BorrowingMember
+    Member <|-- GuestMember
+    BorrowingMember <|-- StudentMember
+    BorrowingMember <|-- FacultyMember
+    Loan "0..*" --> "1" BorrowingMember : borrower
+    LendingService ..> BorrowingMember : lends to
+    note for GuestMember "No borrowing operation to break"
