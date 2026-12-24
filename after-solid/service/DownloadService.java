@@ -7,11 +7,7 @@ import interfaces.MemberOperations;
 import items.LibraryItem;
 import model.Member;
 
-/**
- * ISP — Implements {@link DownloadOperations} only.
- *
- * <p>Uses the narrow {@link Downloadable} item capability instead of inspecting a flag on a god class.
- */
+/** Checks download eligibility and prints a preview. */
 public class DownloadService implements DownloadOperations {
     private final MemberOperations members;
     private final CatalogueOperations catalogue;

@@ -1,22 +1,32 @@
 package service;
 
 import interfaces.ReportGenerator;
+import interfaces.Reservable;
+import items.LibraryItem;
 import model.Loan;
 import repo.LibraryDatabase;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/**
- * ISP — Implements {@link ReportGenerator} only.
- *
- * <p>Admin/reporting clients never depend on lending, catalogue writes, downloads, or messaging.
- */
+/** Summarizes catalogue entries, monthly activity and current loans. */
 public class ReportService implements ReportGenerator {
     private final LibraryDatabase db;
 
     public ReportService(LibraryDatabase db) {
         this.db = db;
+    }
+
+    @Override
+    public void printCatalogue() {
+        for (LibraryItem item : db.getItems().values()) {
+            String status = db.findActiveLoan(item) == null ? item.getDefaultStatus() : "On loan";
+            if (item instanceof Reservable && ((Reservable) item).isReserved()) {
+                status += ", reserved";
+            }
+            System.out.println(item.getIsbn() + " | " + item.getTitle() + " by "
+                    + item.getAuthor() + " | " + status);
+        }
     }
 
     @Override
@@ -34,8 +44,7 @@ public class ReportService implements ReportGenerator {
                 returned++;
                 fines += loan.getFine();
             }
-            if (!loan.getBorrowedOn().isAfter(end)
-                    && (loan.getReturnedOn() == null || loan.getReturnedOn().isAfter(end))) {
+            if (loan.wasActiveOn(end)) {
                 outstanding++;
             }
         }

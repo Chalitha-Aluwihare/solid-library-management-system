@@ -5,9 +5,7 @@ import model.GuestMember;
 import model.Member;
 import repo.LibraryDatabase;
 
-/**
- * ISP — Implements {@link MemberOperations} only.
- */
+/** Validates registrations and looks up members by ID. */
 public class MemberService implements MemberOperations {
     private final LibraryDatabase db;
 
@@ -17,6 +15,16 @@ public class MemberService implements MemberOperations {
 
     @Override
     public void registerMember(Member member) {
+        if (member == null) {
+            throw new IllegalArgumentException("A member is required.");
+        }
+        validateRegistration(member);
+        if (db.getMembers().putIfAbsent(member.getId(), member) != null) {
+            throw new IllegalArgumentException("Duplicate member ID: " + member.getId());
+        }
+    }
+
+    private void validateRegistration(Member member) {
         if (!member.getType().equals("STUDENT") && !member.getType().equals("FACULTY")
                 && !(member instanceof GuestMember)) {
             throw new IllegalArgumentException("Unknown member type: " + member.getType());
@@ -24,9 +32,6 @@ public class MemberService implements MemberOperations {
         if (!member.getChannel().equals("EMAIL") && !member.getChannel().equals("SMS")
                 && !member.getChannel().equals("PUSH")) {
             throw new IllegalArgumentException("Unknown notification channel: " + member.getChannel());
-        }
-        if (db.getMembers().putIfAbsent(member.getId(), member) != null) {
-            throw new IllegalArgumentException("Duplicate member ID: " + member.getId());
         }
     }
 

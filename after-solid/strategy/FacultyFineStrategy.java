@@ -2,8 +2,7 @@ package strategy;
 
 import interfaces.FineStrategy;
 
-//Overdue fine strategy for faculty members.
-
+/** Applies the faculty rate to each overdue day. */
 public class FacultyFineStrategy implements FineStrategy {
     private static final long RATE_PER_DAY = 20L;
 

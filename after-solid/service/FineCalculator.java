@@ -2,8 +2,7 @@ package service;
 
 import interfaces.FineStrategy;
 
-//OCP context class that delegates overdue fine calculation to an injected FineStrategy.
-
+/** Applies the configured fine strategy to the overdue days. */
 public class FineCalculator {
     private final FineStrategy strategy;
 

@@ -1,8 +1,6 @@
 package interfaces;
 
-/**
- * ISP — Segregated reservation contract extracted from {@code LibraryOperations}.
- */
+/** Places a hold on a copy currently on loan. */
 public interface ReservationOperations {
     void reserveItem(String memberId, String isbn);
 }

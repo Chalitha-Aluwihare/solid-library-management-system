@@ -1,0 +1,78 @@
+classDiagram
+    direction TB
+    %% Focused view of the responsibilities extracted from LibraryManager.
+    class BookService {
+        +addItem(LibraryItem item) void
+        +findItem(String isbn) LibraryItem
+        +removeItem(String isbn) void
+    }
+    class MemberService {
+        +registerMember(Member member) void
+        +findMember(String id) Member
+        -validateRegistration(Member member) void
+    }
+    class ReportService {
+        +printCatalogue() void
+        +generateMonthlyReport(YearMonth month) void
+        +printSummary() void
+    }
+    class LendingService {
+        +borrowItem(memberId, isbn, date, gracePeriod) String
+        +returnItem(memberId, loanId, date) long
+        +getLoanHistory(memberId) List~Loan~
+    }
+    class LibraryDatabase {
+        -Map items
+        -Map members
+        -Map loans
+        +findActiveLoan(LibraryItem item) Loan
+    }
+    class Book {
+        -String isbn
+        -String title
+        -String author
+    }
+    class LibraryItem {
+        <<abstract>>
+        -Book book
+        +getDefaultStatus() String
+    }
+    class Member {
+        -String id
+        -String name
+    }
+    class Loan {
+        -LocalDate borrowedOn
+        -LocalDate dueDate
+        -LocalDate returnedOn
+        -long fine
+        +daysLateOn(LocalDate date) long
+        +wasActiveOn(LocalDate date) boolean
+        +markReturned(LocalDate date, long fine) void
+    }
+    class FinePolicies {
+        +forLoan(Loan loan) FineCalculator
+    }
+    class FineCalculator {
+        +calculate(long daysLate) long
+    }
+    class Borrowable {
+        <<interface>>
+        +getIsbn() String
+        +getTitle() String
+    }
+
+    BookService --> LibraryDatabase : manages items
+    MemberService --> LibraryDatabase : registers readers
+    ReportService --> LibraryDatabase : reads records
+    LendingService --> LibraryDatabase : records loans
+    LendingService --> FinePolicies : requests a rate
+    FinePolicies ..> FineCalculator : selects
+    LibraryDatabase o-- "0..*" LibraryItem
+    LibraryDatabase o-- "0..*" Member
+    LibraryDatabase o-- "0..*" Loan
+    LibraryItem *-- "1" Book : details
+    Loan --> "1" Member : borrower
+    Loan --> "1" Borrowable : copy
+    LibraryItem <|-- PrintedBook
+    Borrowable <|.. PrintedBook

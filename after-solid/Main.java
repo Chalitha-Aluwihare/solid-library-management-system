@@ -1,6 +1,5 @@
 import interfaces.CatalogueOperations;
 import interfaces.DownloadOperations;
-import interfaces.FineCalculator;
 import interfaces.LendingOperations;
 import interfaces.MemberOperations;
 import interfaces.NotificationSender;
@@ -13,46 +12,47 @@ import model.GuestMember;
 import model.Loan;
 import model.Member;
 import repo.LibraryDatabase;
-import service.CatalogueService;
+import service.BookService;
 import service.DownloadService;
+import service.FinePolicies;
 import service.LendingService;
 import service.MemberService;
 import service.ReadingRoomService;
 import service.ReportService;
 import service.ReservationService;
 import strategy.ConsoleNotificationSender;
-import strategy.DefaultFineCalculator;
+import strategy.FacultyFineStrategy;
+import strategy.GracePeriodFineStrategy;
+import strategy.StudentFineStrategy;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/**
- * ISP demo runner matching {@code before-solid/Main.java}.
- *
- * <p>Each helper method depends strictly on the single segregated interface required for its role,
- * proving no client is forced to depend on unused methods from the old {@code LibraryOperations}
- * god interface.
- */
+/** Demonstrates library registration, checkout, returns and reporting. */
 public class Main {
     public static void main(String[] args) {
         LibraryDatabase db = new LibraryDatabase();
 
-        // Each service implements only its own small role-specific interface.
-        CatalogueOperations catalogue = new CatalogueService(db);
+        CatalogueOperations catalogue = new BookService(db);
         MemberOperations members = new MemberService(db);
-        FineCalculator fineCalculator = new DefaultFineCalculator();
+
+        FinePolicies fines = new FinePolicies();
+        fines.register("STUDENT", new StudentFineStrategy());
+        fines.register("FACULTY", new FacultyFineStrategy());
+        fines.registerGracePeriod("STUDENT", new GracePeriodFineStrategy(3, 50));
+
         NotificationSender notifier = new ConsoleNotificationSender(db);
         ReadingOperations readingRoom = new ReadingRoomService(db, members, catalogue);
         ReservationOperations reservations = new ReservationService(db, members, catalogue, notifier);
         DownloadOperations downloads = new DownloadService(members, catalogue);
-        LendingOperations lending = new LendingService(db, members, catalogue, fineCalculator, notifier);
+        LendingOperations lending = new LendingService(db, members, catalogue, fines, notifier);
         ReportGenerator reports = new ReportService(db);
 
         seedCatalogue(catalogue);
         GuestMember guest = seedMembers(members);
 
         System.out.println("Library catalogue");
-        catalogue.printCatalogue();
+        reports.printCatalogue();
         sendWelcome(notifier, guest, "Reading-room pass " + guest.getPassId() + " is ready.");
         readingRoom.readItem("G001", "ISBN-105");
         downloads.downloadItem("S001", "ISBN-106");
@@ -64,7 +64,6 @@ public class Main {
         runReports(reports);
     }
 
-    // Depends only on CatalogueOperations (no lending, downloads, messaging, or reports).
     private static void seedCatalogue(CatalogueOperations catalogue) {
         catalogue.addItem(new PrintedBook("ISBN-101", "Madol Doova", "Martin Wickramasinghe"));
         catalogue.addItem(new PrintedBook("ISBN-102", "Gamperaliya", "Martin Wickramasinghe"));
@@ -74,7 +73,6 @@ public class Main {
         catalogue.addItem(new EBook("ISBN-106", "Library Guide", "Library Staff"));
     }
 
-    // Depends only on MemberOperations.
     private static GuestMember seedMembers(MemberOperations members) {
         members.registerMember(new Member(
                 "S001", "Amaya Perera", "STUDENT", "amaya@example.com", "077-0000001", "SMS"));
@@ -86,12 +84,10 @@ public class Main {
         return guest;
     }
 
-    // Depends only on NotificationSender.
     private static void sendWelcome(NotificationSender notifier, Member member, String message) {
         notifier.sendNotification(member, message);
     }
 
-    // Depends only on LendingOperations and ReservationOperations.
     private static void runLendingAndReservations(
             LendingOperations lending,
             ReservationOperations reservations) {
@@ -127,7 +123,6 @@ public class Main {
         }
     }
 
-    // Depends only on ReportGenerator.
     private static void runReports(ReportGenerator reports) {
         reports.generateMonthlyReport(YearMonth.of(2026, 12));
         reports.generateMonthlyReport(YearMonth.of(2027, 1));
