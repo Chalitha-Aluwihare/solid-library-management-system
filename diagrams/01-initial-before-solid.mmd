@@ -1,0 +1,80 @@
+classDiagram
+    direction TB
+    %% The data classes and simulated database are nested in LibraryManager.
+    class Main {
+        +main(String[] args) void
+    }
+    class LibraryOperations {
+        <<interface>>
+        +addBook(Book book) void
+        +removeBook(String isbn) void
+        +registerMember(Member member) void
+        +readBook(String memberId, String isbn) void
+        +reserveBook(String memberId, String isbn) void
+        +downloadBook(String memberId, String isbn) void
+        +borrowBook(String memberId, String isbn, LocalDate date, boolean gracePeriod) String
+        +returnBook(String memberId, String loanId, LocalDate date) long
+        +calculateFine(String type, long daysLate, boolean gracePeriod) long
+        +sendNotification(Member member, String message) void
+        +generateMonthlyReport(YearMonth month) void
+    }
+    class LibraryManager {
+        -MySQLDatabase db
+        +findBook(String isbn) Book
+        +findMember(String id) Member
+        +printCatalogue() void
+        +getLoanHistory(String memberId) List~Loan~
+        +activeCount(String memberId) int
+        +printSummary() void
+        -activeLoan(Book book) Loan
+    }
+    class MySQLDatabase {
+        ~Map books
+        ~Map members
+        ~Map loans
+        ~List~Notification~ notifications
+    }
+    class Book {
+        ~String isbn
+        ~String title
+        ~String author
+        ~boolean digital
+        ~String reservedBy
+    }
+    class Member {
+        ~String id
+        ~String name
+        ~String type
+        ~String email
+        ~String phone
+        ~String channel
+        ~borrowBook(Book book) void
+    }
+    class GuestMember {
+        ~String passId
+        ~borrowBook(Book book) void
+    }
+    class Loan {
+        ~String id
+        ~LocalDate borrowedOn
+        ~LocalDate dueDate
+        ~boolean gracePeriod
+        ~LocalDate returnedOn
+        ~long fine
+    }
+    class Notification {
+        ~String message
+    }
+    Main ..> LibraryManager : runs
+    LibraryOperations <|.. LibraryManager
+    LibraryManager *-- MySQLDatabase : creates
+    MySQLDatabase o-- "0..*" Book : catalogue
+    MySQLDatabase o-- "0..*" Member : registers
+    MySQLDatabase o-- "0..*" Loan : history
+    MySQLDatabase o-- "0..*" Notification : log
+    Loan "0..*" --> "1" Member : borrower
+    Loan "0..*" --> "1" Book : copy
+    Notification "0..*" --> "1" Member : recipient
+    Member <|-- GuestMember
+    note for GuestMember "borrowBook always throws"
+    note for MySQLDatabase "In-memory simulation"

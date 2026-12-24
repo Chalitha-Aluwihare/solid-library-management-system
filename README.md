@@ -1,74 +1,47 @@
-# SOLID Library Management System
+# Library Management System
 
-**Uva Wellassa University — ICT 431-2: Object Oriented Design Patterns and Principles**
+ICT 431-2 · Object Oriented Design Patterns and Principles
+Uva Wellassa University · [Group Name]
 
-A Java group project demonstrating a step-by-step refactoring of a Library Management System from a non-SOLID "God Class" baseline (`src/bad/`) into a clean, extensible architecture (`src/solid/`) adhering to all five **SOLID** principles.
+## Before SOLID
 
-## Project Structure
+[Main.java](before-solid/Main.java) runs the library scenario. [LibraryManager.java](before-solid/LibraryManager.java) contains the original design and marks each SOLID violation. The [initial class diagram](diagrams/01-initial-before-solid.mmd) shows the nested classes separately.
 
-```text
-solid-library-management-system/
-├── docs/
-│   └── refactoring-walkthrough.md   # Deliverable 2 summary & per-member SOLID notes (Members 1–5)
-├── src/
-│   ├── bad/                         # Non-SOLID baseline (SRP, OCP, LSP, ISP, DIP violations)
-│   │   ├── BadMember.java
-│   │   ├── BadGuestMember.java
-│   │   ├── ILibraryOperations.java
-│   │   ├── LibrarySystemBad.java
-│   │   └── MainBad.java
-│   ├── solid/                       # Refactored SOLID architecture
-│   │   ├── Main.java                # Composition root wiring constructor DI & demo flows
-│   │   ├── model/                   # Book, Member, BorrowingMember, StudentMember, FacultyMember, GuestMember, Loan
-│   │   ├── interfaces/              # IBookManager, IMemberManager, ILoanProcessor, IFineCalculator, INotificationSender, ILoanRepository
-│   │   ├── strategy/                # Fine calculators & notification senders
-│   │   ├── repo/                    # IBookRepository, IMemberRepository, MySQLDatabaseRepository, InMemoryLoanRepository
-│   │   └── service/                 # BookService, MemberService, LoanService
-│   └── test/
-│       └── VerificationRunner.java  # Zero-dependency console test runner
-├── .gitignore
-└── README.md
+### Run
+
+From the repository root with JDK 17 installed, run the following commands.
+
+```sh
+cd before-solid
+javac *.java
+java Main
 ```
 
-## SOLID Principles at a Glance
+Each run starts with five printed books, one e-book and three members. The database uses in-memory collections. Email, SMS, push messages and the e-book download are console previews.
 
-| Principle | Baseline Problem (`src/bad/`) | Refactored Solution (`src/solid/`) |
-| :--- | :--- | :--- |
-| **SRP** | `LibrarySystemBad` handles books, members, loans, fines, notifications, MySQL, and reports. | Split into focused domain models (`Book`, `Member`, `Loan`) and services (`BookService`, `MemberService`, `LoanService`). |
-| **OCP** | Hardcoded `if/else` fine rules and fixed email/SMS methods. | Pluggable `IFineCalculator` and `INotificationSender` strategies swappable without editing `LoanService`. |
-| **LSP** | `BadGuestMember` overrides `borrowBook()` to throw `UnsupportedOperationException`. | `GuestMember` extends `Member`; only `StudentMember` and `FacultyMember` extend `BorrowingMember`. |
-| **ISP** | Monolithic `ILibraryOperations` forces all clients onto 10 unrelated methods. | Segregated into `IBookManager`, `IMemberManager`, `ILoanProcessor`, `IBookRepository`, `IMemberRepository`, and `ILoanRepository`. |
-| **DIP** | Business logic hardcodes MySQL persistence and notification delivery. | Services depend solely on interfaces injected through constructors in `Main`. |
+### Lending rules
 
-## Compile & Run
+| Member | Book limit | Loan period | Daily fine |
+|---|---:|---:|---:|
+| Student | 3 | 14 days | LKR 50 |
+| Faculty | 10 | 30 days | LKR 20 |
+| Guest | 0 | Reading room only | — |
 
-From the repository root:
+Each printed ISBN represents one copy. A borrower may reserve a copy on loan to someone else. When it comes back, the library sends a collection notice and holds it for that member. Guests can read on site. Students and faculty can download e-books.
 
-### 1. Non-SOLID Baseline (`bad.MainBad`)
-```bash
-javac -d out src/bad/*.java
-java -cp out bad.MainBad
-```
+### Demo checks
 
-### 2. Refactored SOLID System (`solid.Main`)
-```bash
-javac -d out -sourcepath src src/solid/Main.java
-java -cp out solid.Main
-```
+- Amaya borrows three books on 1 December. Her fourth request exceeds the student limit. Dr. Silva can still borrow that copy.
+- Nimal reads *Senkottan*. His checkout attempt triggers the guest exception, which the demo catches.
+- All three returns are five days late. The standard student fine is LKR 250. A three-day grace period on the second loan reduces its fine to LKR 100. The faculty fine is LKR 100.
+- The December report shows four issues, two returns and LKR 350 in fines. The January report shows one return and LKR 100 in fines. *Amba Yaluwo* remains on loan.
 
-Or compile the entire project at once:
-```bash
-javac -d out src/bad/*.java src/solid/model/*.java src/solid/interfaces/*.java src/solid/repo/*.java src/solid/strategy/*.java src/solid/service/*.java src/solid/Main.java src/test/VerificationRunner.java
-```
+### Group allocation
 
-### 3. Verification Runner (`test.VerificationRunner`)
-```bash
-java -cp out test.VerificationRunner
-```
-
-> **Note:** From inside `src/`, `javac -d ../out solid/Main.java` also works cleanly with no external dependencies (standard Java 8+ APIs only).
-
-## Documentation
-
-- [docs/refactoring-walkthrough.md](docs/refactoring-walkthrough.md) — Deliverable 2 summary, class diagram overview, and per-member refactoring notes (Members 1–5).
-- [docs/line-by-line-code-guide.md](docs/line-by-line-code-guide.md) — Simple English explanation of every Java file and how each line works.
+| Member | Name | Student ID | Section | Design problem |
+|---|---|---|---|---|
+| 1 | [Name] | [Student ID] | 3.1 SRP | `LibraryManager` handles registration, checkout, fines, delivery and reporting. |
+| 2 | [Name] | [Student ID] | 3.2 OCP | `calculateFine` branches on member type and the grace period. |
+| 3 | [Name] | [Student ID] | 3.3 LSP | `GuestMember.borrowBook` always rejects an inherited operation. |
+| 4 | [Name] | [Student ID] | 3.4 ISP | `LibraryOperations` combines catalogue, lending, downloads, messaging and reports. |
+| 5 | [Name] | [Student ID] | 3.5 DIP | `LibraryManager` creates `MySQLDatabase` directly and selects message channels itself. |
