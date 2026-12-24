@@ -6,7 +6,7 @@ import model.Loan;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Selects the registered fine calculator for a particular loan. */
+/** Member 1 (SRP) - Selects the calculator for a loan using Member 2's OCP strategies. */
 public class FinePolicies {
     private final Map<String, FineCalculator> standard = new HashMap<>();
     private final Map<String, FineCalculator> grace = new HashMap<>();

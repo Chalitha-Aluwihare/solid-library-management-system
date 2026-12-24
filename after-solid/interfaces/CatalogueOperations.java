@@ -14,6 +14,4 @@ public interface CatalogueOperations {
     void removeItem(String isbn);
 
     LibraryItem findItem(String isbn);
-
-    void printCatalogue();
 }

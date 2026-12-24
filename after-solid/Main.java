@@ -12,7 +12,7 @@ import model.GuestMember;
 import model.Loan;
 import model.Member;
 import repo.LibraryDatabase;
-import service.CatalogueService;
+import service.BookService;
 import service.DownloadService;
 import service.FinePolicies;
 import service.LendingService;
@@ -28,24 +28,19 @@ import strategy.StudentFineStrategy;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/**
- * ISP demo runner matching {@code before-solid/Main.java}.
- *
- * <p>Each helper method depends strictly on the single segregated interface required for its role,
- * proving no client is forced to depend on unused methods from the old {@code LibraryOperations}
- * god interface.
- */
+/** Runs the original library scenario through the group's refactored services. */
 public class Main {
     public static void main(String[] args) {
         LibraryDatabase db = new LibraryDatabase();
 
-        // Each service implements only its own small role-specific interface.
-        CatalogueOperations catalogue = new CatalogueService(db);
+        CatalogueOperations catalogue = new BookService(db);
         MemberOperations members = new MemberService(db);
+
         FinePolicies fines = new FinePolicies();
         fines.register("STUDENT", new StudentFineStrategy());
         fines.register("FACULTY", new FacultyFineStrategy());
         fines.registerGracePeriod("STUDENT", new GracePeriodFineStrategy(3, 50));
+
         NotificationSender notifier = new ConsoleNotificationSender(db);
         ReadingOperations readingRoom = new ReadingRoomService(db, members, catalogue);
         ReservationOperations reservations = new ReservationService(db, members, catalogue, notifier);
@@ -57,7 +52,7 @@ public class Main {
         GuestMember guest = seedMembers(members);
 
         System.out.println("Library catalogue");
-        catalogue.printCatalogue();
+        reports.printCatalogue();
         sendWelcome(notifier, guest, "Reading-room pass " + guest.getPassId() + " is ready.");
         readingRoom.readItem("G001", "ISBN-105");
         downloads.downloadItem("S001", "ISBN-106");

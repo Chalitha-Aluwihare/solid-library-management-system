@@ -5,20 +5,19 @@ import interfaces.Reservable;
 import items.LibraryItem;
 import repo.LibraryDatabase;
 
-/**
- * ISP — Implements {@link CatalogueOperations} only.
- *
- * <p>Catalogue clients never depend on lending, downloads, messaging, or reporting.
- */
-public class CatalogueService implements CatalogueOperations {
+/** Member 1 (SRP) - Manages the catalogue and protects copies on loan or on hold. */
+public class BookService implements CatalogueOperations {
     private final LibraryDatabase db;
 
-    public CatalogueService(LibraryDatabase db) {
+    public BookService(LibraryDatabase db) {
         this.db = db;
     }
 
     @Override
     public void addItem(LibraryItem item) {
+        if (item == null) {
+            throw new IllegalArgumentException("A catalogue item is required.");
+        }
         if (db.getItems().putIfAbsent(item.getIsbn(), item) != null) {
             throw new IllegalArgumentException("Duplicate ISBN: " + item.getIsbn());
         }
@@ -41,20 +40,5 @@ public class CatalogueService implements CatalogueOperations {
             throw new IllegalArgumentException("Unknown ISBN: " + isbn);
         }
         return item;
-    }
-
-    @Override
-    public void printCatalogue() {
-        for (LibraryItem item : db.getItems().values()) {
-            String status = item.getDefaultStatus();
-            if (db.findActiveLoan(item) != null) {
-                status = "On loan";
-            }
-            if (item instanceof Reservable && ((Reservable) item).isReserved()) {
-                status += ", reserved";
-            }
-            System.out.println(item.getIsbn() + " | " + item.getTitle() + " by "
-                    + item.getAuthor() + " | " + status);
-        }
     }
 }

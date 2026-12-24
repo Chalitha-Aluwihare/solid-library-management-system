@@ -1,40 +1,26 @@
 package items;
 
-/**
- * Shared base class for all catalogue items (printed books and e-books).
- *
- * <p>Holds only common metadata. Capabilities such as borrowing, reserving, and downloading are
- * separated into narrow interfaces ({@code Borrowable}, {@code Reservable}, {@code Downloadable}).
- */
+import model.Book;
+
+/** Member 4 (ISP) - Shares book details while each format defines its own capabilities. */
 public abstract class LibraryItem {
-    private final String isbn;
-    private final String title;
-    private final String author;
+    private final Book book;
 
     protected LibraryItem(String isbn, String title, String author) {
-        this.isbn = requireText(isbn, "ISBN");
-        this.title = requireText(title, "Title");
-        this.author = requireText(author, "Author");
+        this.book = new Book(isbn, title, author);
     }
 
     public String getIsbn() {
-        return isbn;
+        return book.getIsbn();
     }
 
     public String getTitle() {
-        return title;
+        return book.getTitle();
     }
 
     public String getAuthor() {
-        return author;
+        return book.getAuthor();
     }
 
     public abstract String getDefaultStatus();
-
-    protected static String requireText(String value, String fieldName) {
-        if (value == null || value.trim().isEmpty()) {
-            throw new IllegalArgumentException(fieldName + " is required.");
-        }
-        return value.trim();
-    }
 }

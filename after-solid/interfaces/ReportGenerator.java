@@ -8,6 +8,8 @@ import java.time.YearMonth;
  * <p>Admin/reporting clients only depend on report generation without touching checkout or messaging.
  */
 public interface ReportGenerator {
+    void printCatalogue();
+
     void generateMonthlyReport(YearMonth month);
 
     void printSummary();
