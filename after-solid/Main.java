@@ -1,6 +1,5 @@
 import interfaces.CatalogueOperations;
 import interfaces.DownloadOperations;
-import interfaces.FineCalculator;
 import interfaces.LendingOperations;
 import interfaces.MemberOperations;
 import interfaces.NotificationSender;
@@ -15,13 +14,16 @@ import model.Member;
 import repo.LibraryDatabase;
 import service.CatalogueService;
 import service.DownloadService;
+import service.FinePolicies;
 import service.LendingService;
 import service.MemberService;
 import service.ReadingRoomService;
 import service.ReportService;
 import service.ReservationService;
 import strategy.ConsoleNotificationSender;
-import strategy.DefaultFineCalculator;
+import strategy.FacultyFineStrategy;
+import strategy.GracePeriodFineStrategy;
+import strategy.StudentFineStrategy;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -40,12 +42,15 @@ public class Main {
         // Each service implements only its own small role-specific interface.
         CatalogueOperations catalogue = new CatalogueService(db);
         MemberOperations members = new MemberService(db);
-        FineCalculator fineCalculator = new DefaultFineCalculator();
+        FinePolicies fines = new FinePolicies();
+        fines.register("STUDENT", new StudentFineStrategy());
+        fines.register("FACULTY", new FacultyFineStrategy());
+        fines.registerGracePeriod("STUDENT", new GracePeriodFineStrategy(3, 50));
         NotificationSender notifier = new ConsoleNotificationSender(db);
         ReadingOperations readingRoom = new ReadingRoomService(db, members, catalogue);
         ReservationOperations reservations = new ReservationService(db, members, catalogue, notifier);
         DownloadOperations downloads = new DownloadService(members, catalogue);
-        LendingOperations lending = new LendingService(db, members, catalogue, fineCalculator, notifier);
+        LendingOperations lending = new LendingService(db, members, catalogue, fines, notifier);
         ReportGenerator reports = new ReportService(db);
 
         seedCatalogue(catalogue);
