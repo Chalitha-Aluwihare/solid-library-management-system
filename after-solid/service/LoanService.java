@@ -3,33 +3,32 @@ package service;
 import interfaces.Borrowable;
 import interfaces.CatalogueOperations;
 import interfaces.LendingOperations;
+import interfaces.LoanRepository;
 import interfaces.MemberOperations;
-import interfaces.NotificationSender;
+import interfaces.NotificationService;
 import interfaces.Reservable;
 import items.LibraryItem;
 import model.Loan;
 import model.Member;
-import repo.LibraryDatabase;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
-/** Coordinates checkout, returns and loan history. */
-public class LendingService implements LendingOperations {
-    private final LibraryDatabase db;
+/** Coordinates checkout, returns and loan history through injected abstractions. */
+public class LoanService implements LendingOperations {
+    private final LoanRepository loans;
     private final MemberOperations members;
     private final CatalogueOperations catalogue;
     private final FinePolicies fines;
-    private final NotificationSender notifier;
+    private final NotificationService notifier;
 
-    public LendingService(
-            LibraryDatabase db,
+    public LoanService(
+            LoanRepository loans,
             MemberOperations members,
             CatalogueOperations catalogue,
             FinePolicies fines,
-            NotificationSender notifier) {
-        this.db = db;
+            NotificationService notifier) {
+        this.loans = loans;
         this.members = members;
         this.catalogue = catalogue;
         this.fines = fines;
@@ -43,7 +42,7 @@ public class LendingService implements LendingOperations {
         if (date == null || !(item instanceof Borrowable)) {
             throw new IllegalArgumentException("Checkout requires a date and a printed book.");
         }
-        if (db.findActiveLoan(item) != null) {
+        if (loans.findActiveByIsbn(isbn) != null) {
             throw new IllegalStateException("Book already on loan.");
         }
         Borrowable book = (Borrowable) item;
@@ -61,21 +60,21 @@ public class LendingService implements LendingOperations {
             throw new IllegalStateException("Borrowing limit reached (" + limit + ").");
         }
 
-        String id = String.format("LN-%03d", db.getLoans().size() + 1);
+        String id = loans.nextId();
         LocalDate dueDate = date.plusDays(faculty ? 30 : 14);
         Loan loan = new Loan(id, member, book, date, dueDate, gracePeriod);
-        db.getLoans().put(id, loan);
+        loans.save(loan);
         if (hold != null) {
             hold.setReservedBy(null);
         }
         System.out.println(member.getName() + " borrowed " + book.getTitle() + ".");
-        notifier.sendNotification(member, id + " | " + book.getTitle() + " due on " + loan.getDueDate());
+        notifier.send(member, id + " | " + book.getTitle() + " due on " + loan.getDueDate());
         return id;
     }
 
     @Override
     public long returnItem(String memberId, String loanId, LocalDate date) {
-        Loan loan = db.getLoans().get(loanId);
+        Loan loan = loans.findById(loanId);
         if (loan == null || !loan.getMember().getId().equals(memberId)) {
             throw new IllegalArgumentException("No matching loan.");
         }
@@ -85,12 +84,13 @@ public class LendingService implements LendingOperations {
         long late = loan.daysLateOn(date);
         long fine = fines.forLoan(loan).calculate(late);
         loan.markReturned(date, fine);
-        notifier.sendNotification(loan.getMember(), loan.getId() + " | " + loan.getBook().getTitle()
+        loans.save(loan);
+        notifier.send(loan.getMember(), loan.getId() + " | " + loan.getBook().getTitle()
                 + " returned, " + late + " days late. Fine: LKR " + fine);
         if (loan.getBook() instanceof Reservable) {
             Reservable hold = (Reservable) loan.getBook();
             if (hold.isReserved()) {
-                notifier.sendNotification(members.findMember(hold.getReservedBy()),
+                notifier.send(members.findMember(hold.getReservedBy()),
                         loan.getBook().getTitle() + " is ready for collection.");
             }
         }
@@ -100,13 +100,7 @@ public class LendingService implements LendingOperations {
     @Override
     public List<Loan> getLoanHistory(String memberId) {
         Member member = members.findMember(memberId);
-        List<Loan> history = new ArrayList<>();
-        for (Loan loan : db.getLoans().values()) {
-            if (loan.getMember() == member) {
-                history.add(loan);
-            }
-        }
-        return history;
+        return loans.findByMember(member.getId());
     }
 
     @Override
