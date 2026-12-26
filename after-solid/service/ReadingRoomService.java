@@ -1,5 +1,4 @@
 package service;
-
 import interfaces.CatalogueOperations;
 import interfaces.MemberOperations;
 import interfaces.ReadingOperations;
@@ -8,7 +7,6 @@ import model.GuestMember;
 import model.Member;
 import repo.LibraryDatabase;
 
-/** Checks availability for on-site reading. */
 public class ReadingRoomService implements ReadingOperations {
     private final LibraryDatabase db;
     private final MemberOperations members;
