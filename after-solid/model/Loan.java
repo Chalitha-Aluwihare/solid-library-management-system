@@ -1,11 +1,8 @@
 package model;
-
 import interfaces.Borrowable;
-
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/** Tracks checkout, due and return dates and the assessed fine. */
 public class Loan {
     private final String id;
     private final BorrowingMember member;
