@@ -1,6 +1,4 @@
 package model;
-
-/** Stores the ISBN, title and author shared by printed and digital editions. */
 public final class Book {
     private final String isbn;
     private final String title;
