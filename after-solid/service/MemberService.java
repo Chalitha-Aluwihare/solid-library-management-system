@@ -1,10 +1,8 @@
 package service;
-
 import interfaces.MemberOperations;
 import model.Member;
 import repo.LibraryDatabase;
 
-/** Validates registrations and looks up members by ID. */
 public class MemberService implements MemberOperations {
     private final LibraryDatabase db;
 
