@@ -1,6 +1,5 @@
 package model;
 
-/** Stores a registered reader ID and notification preferences. */
 public abstract class Member {
     private final String id;
     private final String name;
