@@ -3,39 +3,6 @@
 ICT 431-2 · Object Oriented Design Patterns and Principles
 Uva Wellassa University · Group 16
 
-## Before SOLID
-
-[Main.java](before-solid/Main.java) runs the library scenario. [LibraryManager.java](before-solid/LibraryManager.java) contains the original design and marks each SOLID violation. The [initial class diagram](diagrams/01-initial-before-solid.mmd) shows the nested classes separately.
-
-### Run
-
-From the repository root with JDK 17 installed, run the following commands.
-
-```sh
-cd before-solid
-javac *.java
-java Main
-```
-
-Each run starts with five printed books, one e-book and three members. The database uses in-memory collections. Email, SMS, push messages and the e-book download are console previews.
-
-### Lending rules
-
-| Member | Book limit | Loan period | Daily fine |
-|---|---:|---:|---:|
-| Student | 3 | 14 days | LKR 50 |
-| Faculty | 10 | 30 days | LKR 20 |
-| Guest | 0 | Reading room only | — |
-
-Each printed ISBN represents one copy. A borrower may reserve a copy on loan to someone else. When it comes back, the library sends a collection notice and holds it for that member. Guests can read on site. Students and faculty can download e-books.
-
-### Demo checks
-
-- Amaya borrows three books on 1 December. Her fourth request exceeds the student limit. Dr. Silva can still borrow that copy.
-- Nimal reads *Senkottan*. His checkout attempt triggers the guest exception, which the demo catches.
-- All three returns are five days late. The standard student fine is LKR 250. A three-day grace period on the second loan reduces its fine to LKR 100. The faculty fine is LKR 100.
-- The December report shows four issues, two returns and LKR 350 in fines. The January report shows one return and LKR 100 in fines. *Amba Yaluwo* remains on loan.
-
 ### Group allocation
 
 | Member | Name | Student ID | Section | Design problem |
