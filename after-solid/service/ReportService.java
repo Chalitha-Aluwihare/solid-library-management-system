@@ -1,15 +1,12 @@
 package service;
-
 import interfaces.ReportGenerator;
 import interfaces.Reservable;
 import items.LibraryItem;
 import model.Loan;
 import repo.LibraryDatabase;
-
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/** Summarizes catalogue entries, monthly activity and current loans. */
 public class ReportService implements ReportGenerator {
     private final LibraryDatabase db;
 
