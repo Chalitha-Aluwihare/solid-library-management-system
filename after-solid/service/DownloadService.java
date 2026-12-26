@@ -1,5 +1,4 @@
 package service;
-
 import interfaces.CatalogueOperations;
 import interfaces.DownloadOperations;
 import interfaces.Downloadable;
@@ -8,7 +7,6 @@ import items.LibraryItem;
 import model.BorrowingMember;
 import model.Member;
 
-/** Checks download eligibility and prints a preview. */
 public class DownloadService implements DownloadOperations {
     private final MemberOperations members;
     private final CatalogueOperations catalogue;
