@@ -8,9 +8,6 @@ import model.GuestMember;
 import model.Member;
 import repo.LibraryDatabase;
 
-/**
- * ISP — Implements {@link ReadingOperations} only.
- */
 public class ReadingRoomService implements ReadingOperations {
     private final LibraryDatabase db;
     private final MemberOperations members;

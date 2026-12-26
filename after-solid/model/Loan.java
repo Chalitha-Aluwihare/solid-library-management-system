@@ -4,9 +4,6 @@ import items.PrintedBook;
 
 import java.time.LocalDate;
 
-/**
- * Loan transaction record linking a {@link Member} to a borrowed {@link PrintedBook}.
- */
 public class Loan {
     private final String id;
     private final Member member;

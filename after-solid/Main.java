@@ -26,18 +26,10 @@ import strategy.DefaultFineCalculator;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/**
- * ISP demo runner matching {@code before-solid/Main.java}.
- *
- * <p>Each helper method depends strictly on the single segregated interface required for its role,
- * proving no client is forced to depend on unused methods from the old {@code LibraryOperations}
- * god interface.
- */
 public class Main {
     public static void main(String[] args) {
         LibraryDatabase db = new LibraryDatabase();
 
-        // Each service implements only its own small role-specific interface.
         CatalogueOperations catalogue = new CatalogueService(db);
         MemberOperations members = new MemberService(db);
         FineCalculator fineCalculator = new DefaultFineCalculator();
@@ -64,7 +56,6 @@ public class Main {
         runReports(reports);
     }
 
-    // Depends only on CatalogueOperations (no lending, downloads, messaging, or reports).
     private static void seedCatalogue(CatalogueOperations catalogue) {
         catalogue.addItem(new PrintedBook("ISBN-101", "Madol Doova", "Martin Wickramasinghe"));
         catalogue.addItem(new PrintedBook("ISBN-102", "Gamperaliya", "Martin Wickramasinghe"));
@@ -74,7 +65,6 @@ public class Main {
         catalogue.addItem(new EBook("ISBN-106", "Library Guide", "Library Staff"));
     }
 
-    // Depends only on MemberOperations.
     private static GuestMember seedMembers(MemberOperations members) {
         members.registerMember(new Member(
                 "S001", "Amaya Perera", "STUDENT", "amaya@example.com", "077-0000001", "SMS"));
@@ -86,18 +76,15 @@ public class Main {
         return guest;
     }
 
-    // Depends only on NotificationSender.
     private static void sendWelcome(NotificationSender notifier, Member member, String message) {
         notifier.sendNotification(member, message);
     }
 
-    // Depends only on LendingOperations and ReservationOperations.
     private static void runLendingAndReservations(
             LendingOperations lending,
             ReservationOperations reservations) {
         LocalDate start = LocalDate.of(2026, 12, 1);
         String first = lending.borrowItem("S001", "ISBN-101", start, false);
-        // Only the second loan has a three-day grace period.
         String second = lending.borrowItem("S001", "ISBN-102", start, true);
         lending.borrowItem("S001", "ISBN-103", start, false);
         try {
@@ -127,7 +114,6 @@ public class Main {
         }
     }
 
-    // Depends only on ReportGenerator.
     private static void runReports(ReportGenerator reports) {
         reports.generateMonthlyReport(YearMonth.of(2026, 12));
         reports.generateMonthlyReport(YearMonth.of(2027, 1));

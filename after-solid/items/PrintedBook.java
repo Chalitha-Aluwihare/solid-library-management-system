@@ -3,12 +3,6 @@ package items;
 import interfaces.Borrowable;
 import interfaces.Reservable;
 
-/**
- * Physical book copy that can be borrowed and reserved, but not downloaded.
- *
- * <p><strong>ISP:</strong> Implements {@link Borrowable} and {@link Reservable} only (does not
- * implement {@code Downloadable}).
- */
 public class PrintedBook extends LibraryItem implements Borrowable, Reservable {
     private String reservedBy;
 

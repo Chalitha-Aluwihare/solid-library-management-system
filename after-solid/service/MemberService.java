@@ -5,9 +5,6 @@ import model.GuestMember;
 import model.Member;
 import repo.LibraryDatabase;
 
-/**
- * ISP — Implements {@link MemberOperations} only.
- */
 public class MemberService implements MemberOperations {
     private final LibraryDatabase db;
 

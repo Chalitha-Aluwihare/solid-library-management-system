@@ -17,12 +17,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ISP — Implements {@link LendingOperations} only.
- *
- * <p>Collaborates through segregated interfaces ({@link MemberOperations}, {@link CatalogueOperations},
- * {@link FineCalculator}, {@link NotificationSender}) rather than a single monolithic contract.
- */
 public class LendingService implements LendingOperations {
     private final LibraryDatabase db;
     private final MemberOperations members;

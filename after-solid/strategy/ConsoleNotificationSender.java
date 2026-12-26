@@ -5,9 +5,6 @@ import model.Member;
 import model.Notification;
 import repo.LibraryDatabase;
 
-/**
- * Console-based notification sender implementing the segregated {@link NotificationSender} interface.
- */
 public class ConsoleNotificationSender implements NotificationSender {
     private final LibraryDatabase db;
 

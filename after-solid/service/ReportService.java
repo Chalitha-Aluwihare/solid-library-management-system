@@ -7,11 +7,6 @@ import repo.LibraryDatabase;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
-/**
- * ISP — Implements {@link ReportGenerator} only.
- *
- * <p>Admin/reporting clients never depend on lending, catalogue writes, downloads, or messaging.
- */
 public class ReportService implements ReportGenerator {
     private final LibraryDatabase db;
 

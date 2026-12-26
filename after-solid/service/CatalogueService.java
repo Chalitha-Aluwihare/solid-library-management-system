@@ -5,11 +5,6 @@ import interfaces.Reservable;
 import items.LibraryItem;
 import repo.LibraryDatabase;
 
-/**
- * ISP — Implements {@link CatalogueOperations} only.
- *
- * <p>Catalogue clients never depend on lending, downloads, messaging, or reporting.
- */
 public class CatalogueService implements CatalogueOperations {
     private final LibraryDatabase db;
 

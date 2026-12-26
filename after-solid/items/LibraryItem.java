@@ -1,11 +1,5 @@
 package items;
 
-/**
- * Shared base class for all catalogue items (printed books and e-books).
- *
- * <p>Holds only common metadata. Capabilities such as borrowing, reserving, and downloading are
- * separated into narrow interfaces ({@code Borrowable}, {@code Reservable}, {@code Downloadable}).
- */
 public abstract class LibraryItem {
     private final String isbn;
     private final String title;
