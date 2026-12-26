@@ -1,8 +1,5 @@
 package service;
-
 import interfaces.FineStrategy;
-
-/** Applies the configured fine strategy to the overdue days. */
 public class FineCalculator {
     private final FineStrategy strategy;
 
