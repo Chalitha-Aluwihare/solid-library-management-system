@@ -11,11 +11,9 @@ import items.LibraryItem;
 import model.BorrowingMember;
 import model.Loan;
 import model.Member;
-
 import java.time.LocalDate;
 import java.util.List;
 
-/** Coordinates checkout, returns and loan history through injected abstractions. */
 public class LoanService implements LendingOperations {
     private final LoanRepository loans;
     private final MemberOperations members;
