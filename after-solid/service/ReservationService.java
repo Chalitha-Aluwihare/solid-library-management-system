@@ -1,5 +1,4 @@
 package service;
-
 import interfaces.CatalogueOperations;
 import interfaces.MemberOperations;
 import interfaces.NotificationSender;
@@ -11,7 +10,6 @@ import model.Loan;
 import model.Member;
 import repo.LibraryDatabase;
 
-/** Holds a borrowed copy for another eligible member. */
 public class ReservationService implements ReservationOperations {
     private final LibraryDatabase db;
     private final MemberOperations members;
